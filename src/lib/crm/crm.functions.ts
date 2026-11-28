@@ -39,7 +39,10 @@ export const listRecords = createServerFn({ method: "POST" })
       dateFrom: z.string().optional(),
       dateTo: z.string().optional(),
       rootNotes: z.boolean().optional(),
-      entityKey: z.enum(["brand_id", "investor_id", "conversation_id", "record_id", "parent_id"]).optional(),
+      reminderDue: z.boolean().optional(),
+      entityKey: z
+        .enum(["brand_id", "investor_id", "conversation_id", "record_id", "parent_id"])
+        .optional(),
       entityId: z.string().uuid().optional(),
       sales: z.boolean().optional(),
     }),
@@ -51,18 +54,26 @@ export const listRecords = createServerFn({ method: "POST" })
       .from(data.table)
       .select("*", { count: "exact" });
     const order =
-      data.table === "tasks" ? "due_at" : data.table === "meetings" ? "starts_at" : data.table === "messages" ? "occurred_at" : data.table === "audit_logs"
-        ? "occurred_at"
-        : data.table === "stages"
-          ? "position"
-          : data.table === "profiles"
-            ? "display_name"
-            : data.table === "authorized_users"
-              ? "slot"
-              : data.table === "user_roles"
-                ? "role"
-                : "created_at";
-    query = query.order(order, { ascending: ["stages","profiles","tasks","meetings"].includes(data.table) });
+      data.table === "tasks"
+        ? "due_at"
+        : data.table === "meetings"
+          ? "starts_at"
+          : data.table === "messages"
+            ? "occurred_at"
+            : data.table === "audit_logs"
+              ? "occurred_at"
+              : data.table === "stages"
+                ? "position"
+                : data.table === "profiles"
+                  ? "display_name"
+                  : data.table === "authorized_users"
+                    ? "slot"
+                    : data.table === "user_roles"
+                      ? "role"
+                      : "created_at";
+    query = query.order(order, {
+      ascending: ["stages", "profiles", "tasks", "meetings"].includes(data.table),
+    });
     if (data.entityKey && data.entityId) query = query.eq(data.entityKey, data.entityId);
     if (
       data.search &&
@@ -83,9 +94,17 @@ export const listRecords = createServerFn({ method: "POST" })
     if (data.contactTo && data.table === "brands")
       query = query.lte("first_contact", data.contactTo);
     if (data.sales) query = query.eq("in_sales", true);
-    if(data.rootNotes && data.table === "notes") query = query.is("parent_id",null);
-    if(data.dateFrom && ["tasks","meetings"].includes(data.table)) query = query.gte(data.table === "tasks" ? "due_at" : "starts_at",data.dateFrom);
-    if(data.dateTo && ["tasks","meetings"].includes(data.table)) query = query.lt(data.table === "tasks" ? "due_at" : "starts_at",data.dateTo);
+    if (data.rootNotes && data.table === "notes") query = query.is("parent_id", null);
+    if (data.dateFrom && ["tasks", "meetings"].includes(data.table))
+      query = query.gte(data.table === "tasks" ? "due_at" : "starts_at", data.dateFrom);
+    if (data.dateTo && ["tasks", "meetings"].includes(data.table))
+      query = query.lt(data.table === "tasks" ? "due_at" : "starts_at", data.dateTo);
+    if (data.reminderDue && data.table === "tasks") {
+      const now = new Date().toISOString();
+      query = query
+        .neq("status", "Completada")
+        .or(`remind_at.lte.${now},and(remind_at.is.null,due_at.lte.${now})`);
+    }
     const { data: rows, error, count } = await query.range(data.page * 50, data.page * 50 + 49);
     if (error) throw new Error("No se pudo consultar la información.");
     return { rows: (rows ?? []) as unknown as RecordData[], count: count ?? 0 };

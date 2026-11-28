@@ -156,7 +156,12 @@ export function Notes({ kind, id }: { kind: "brands" | "investors"; id: string }
                       </Button>
                     </div>
                   </div>
-                  <NoteComments parentId={n.id} author={author} onEdit={setEditing} onRemove={setRemoving}/>
+                  <NoteComments
+                    parentId={n.id}
+                    author={author}
+                    onEdit={setEditing}
+                    onRemove={setRemoving}
+                  />
                   <Button
                     variant="link"
                     size="sm"
@@ -243,9 +248,64 @@ export function Notes({ kind, id }: { kind: "brands" | "investors"; id: string }
   );
 }
 
-function NoteComments({parentId,author,onEdit,onRemove}:{parentId:string;author:(id:string|null|undefined)=>string;onEdit:(record:RecordData)=>void;onRemove:(record:RecordData)=>void}) {
-  const [page,setPage]=useState(0);
-  const query=useQuery(listOptions({table:'notes',page,search:'',status:'',sector:'',province:'',entityKey:'parent_id',entityId:parentId}));
-  if(!query.data?.count) return null;
-  return <div>{query.data.rows.map(c=><div key={c.id} className="mt-4 ml-3 border-l-2 pl-4 flex justify-between gap-2"><div className="min-w-0"><p className="text-xs text-muted-foreground">{author(c.created_by)} · {dateLabel(c.created_at,true)}</p><p className="text-sm mt-1 whitespace-pre-wrap break-words">{c.content}</p></div><div className="flex shrink-0"><Button variant="ghost" size="icon" title="Editar comentario" aria-label="Editar comentario" onClick={()=>onEdit(c)}><Pencil/></Button><Button variant="ghost" size="icon" title="Eliminar comentario" aria-label="Eliminar comentario" onClick={()=>onRemove(c)}><Trash2/></Button></div></div>)}{query.data.count>50&&<Pager page={page} count={query.data.count} onChange={setPage}/>}</div>;
+function NoteComments({
+  parentId,
+  author,
+  onEdit,
+  onRemove,
+}: {
+  parentId: string;
+  author: (id: string | null | undefined) => string;
+  onEdit: (record: RecordData) => void;
+  onRemove: (record: RecordData) => void;
+}) {
+  const [page, setPage] = useState(0);
+  const query = useQuery(
+    listOptions({
+      table: "notes",
+      page,
+      search: "",
+      status: "",
+      sector: "",
+      province: "",
+      entityKey: "parent_id",
+      entityId: parentId,
+    }),
+  );
+  if (!query.data?.count) return null;
+  return (
+    <div>
+      {query.data.rows.map((c) => (
+        <div key={c.id} className="mt-4 ml-3 border-l-2 pl-4 flex justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">
+              {author(c.created_by)} · {dateLabel(c.created_at, true)}
+            </p>
+            <p className="text-sm mt-1 whitespace-pre-wrap break-words">{c.content}</p>
+          </div>
+          <div className="flex shrink-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              title="Editar comentario"
+              aria-label="Editar comentario"
+              onClick={() => onEdit(c)}
+            >
+              <Pencil />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              title="Eliminar comentario"
+              aria-label="Eliminar comentario"
+              onClick={() => onRemove(c)}
+            >
+              <Trash2 />
+            </Button>
+          </div>
+        </div>
+      ))}
+      {query.data.count > 50 && <Pager page={page} count={query.data.count} onChange={setPage} />}
+    </div>
+  );
 }

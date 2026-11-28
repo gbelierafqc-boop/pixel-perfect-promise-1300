@@ -74,7 +74,15 @@ export function CrmShell() {
     enabled: term.length >= 2,
   });
   const reminders = useQuery({
-    ...listOptions({ table: "tasks", page: 0, search: "", status: "", sector: "", province: "" }),
+    ...listOptions({
+      table: "tasks",
+      page: 0,
+      search: "",
+      status: "",
+      sector: "",
+      province: "",
+      reminderDue: true,
+    }),
     enabled: notifications,
   });
   async function signOut() {
