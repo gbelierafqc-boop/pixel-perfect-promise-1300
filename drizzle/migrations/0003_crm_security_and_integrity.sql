@@ -1,0 +1,4 @@
+CREATE OR REPLACE FUNCTION public.is_crm_user() RETURNS boolean LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM public.authorized_users WHERE user_id=(select auth.uid())) $$;
+CREATE TRIGGER profile_audit AFTER INSERT OR UPDATE OR DELETE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.crm_audit();
+CREATE FUNCTION public.crm_conversation_identity() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF NEW.brand_id IS DISTINCT FROM OLD.brand_id OR NEW.investor_id IS DISTINCT FROM OLD.investor_id OR NEW.channel IS DISTINCT FROM OLD.channel THEN RAISE EXCEPTION 'Una conversación no puede cambiar de ficha ni de canal'; END IF; RETURN NEW; END $$;
+CREATE TRIGGER conversation_identity BEFORE UPDATE ON public.conversations FOR EACH ROW EXECUTE FUNCTION public.crm_conversation_identity();

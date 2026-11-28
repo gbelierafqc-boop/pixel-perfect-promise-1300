@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795828327530,
+      "tag": "0000_crm_private_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795828379053,
+      "tag": "0001_crm_account_binding_and_relations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795828748584,
+      "tag": "0002_crm_atomic_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795829014184,
+      "tag": "0003_crm_security_and_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795829119122,
+      "tag": "0004_crm_relation_validation_dispatch",
+      "breakpoints": true
+    }
+  ]
+}

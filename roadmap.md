@@ -1,8 +1,8 @@
 # CRM 300 ARGENTINA
 
-- [ ] Presentar y aprobar arquitectura y diseño inicial.
+- [x] Presentar y aprobar arquitectura y diseño inicial.
 - [ ] Diseño visual y navegación adaptados a computadora y celular.
-- [ ] Persistencia, perfiles confirmados y acceso privado para las dos cuentas — pendientes sus correos y habilitación de Cloud.
+- [ ] Persistencia, perfiles y acceso privado: autorizar gb eliera y Cristian con los correos confirmados y crear sus accesos individuales.
 - [ ] Formato: marcas, contactos, filtros, etapas y fichas completas.
 - [ ] Ventas: inversores, estados y relaciones con marcas sin duplicación.
 - [ ] Conversaciones manuales por canal, adjuntos, notas, comentarios y auditoría.

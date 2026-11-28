@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Keep private CRM pages in named routes under the client-only authenticated layout; the public home is the account access screen so private data never enters public SSR.
+- Use validated server functions and the integration's bearer middleware for application reads and writes; database RLS additionally limits access to the two provisioned identities.
+- Store one-to-one optional ficha attributes in each entity's details column, and separate contacts, messages, notes, tasks and meetings into relational tables so histories are not copied between areas.
+- Use the allowlisted SECURITY INVOKER write/import RPCs and database audit triggers for shared entity mutations; browser callers must never supply audit authors or privileged credentials.
+- Widen only the generated user's client type for dynamic allowlisted list filtering; preserve its session and RLS rather than substituting an admin client.
+- Paginate growing lists and exports, derive dashboard counts in the database, and derive reminders from dates without recurring polling jobs.
+- Keep official provider adapters server-only and disconnected until configured; manual histories never invoke provider sends.
+- Load spreadsheet libraries only during browser file operations, and export relationship-preserving JSON plus private attachments for full backups.
